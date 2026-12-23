@@ -7,7 +7,7 @@ services:
     image: dhi.io/postgres:17-alpine3.22
     container_name: bloodofjesus-db
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/17/data
     ports:
       - "127.0.0.1:5432:5432"
     environment:
@@ -15,7 +15,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-liberation_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-liberation_user}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-liberation_user} -d ${POSTGRES_DB:-liberation_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
