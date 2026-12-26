@@ -275,6 +275,7 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           BRANCH: ${{ github.ref_name }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/www/blood-of-jesus' }}
+          DOMAIN: ${{ vars.DOMAIN || 'bloodofjesus.ru' }}
           IMAGE_TAG: ${{ github.ref_name }}
           DEPLOY_BACKEND: ${{ needs.changes.outputs.backend }}
           DEPLOY_FRONTEND: ${{ needs.changes.outputs.frontend }}
@@ -291,6 +292,7 @@ jobs:
           {
             printf 'export DEPLOY_PATH=%q\n' "$DEPLOY_PATH"
             printf 'export BRANCH=%q\n' "$BRANCH"
+            printf 'export DOMAIN=%q\n' "$DOMAIN"
             printf 'export IMAGE_TAG=%q\n' "$IMAGE_TAG"
             printf 'export DEPLOY_BACKEND=%q\n' "$DEPLOY_BACKEND"
             printf 'export DEPLOY_FRONTEND=%q\n' "$DEPLOY_FRONTEND"
@@ -351,24 +353,23 @@ jobs:
             docker compose -f docker-compose.prod.yml exec -T backend python manage.py collectstatic --noinput --clear
           fi
 
+          # Health check на самом VPS через хостовой Nginx + TLS (не зависит от маршрутизации GitHub runner -> РФ)
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/" > /dev/null && \
+               curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/api/health/" | grep -q '"ok"'; then
+              echo "Health check passed on attempt ${i}"
+              break
+            fi
+            if [ "$i" -eq 12 ]; then
+              echo "Health check FAILED for https://${DOMAIN}"
+              exit 1
+            fi
+            echo "Waiting for https://${DOMAIN} (attempt ${i}/12)..."
+            sleep 2
+          done
+
           # Чистим только старые dangling-образы старше 7 дней, не трогая соседние проекты на VPS
           docker image prune -f --filter "until=168h"
           echo "=== Готово ==="
           REMOTE_EOF
           } | ssh -o StrictHostKeyChecking=accept-new "$VPS_USER@$VPS_HOST" 'bash -s'
-
-      - name: Health check
-        env:
-          DOMAIN: ${{ vars.DOMAIN || 'bloodofjesus.ru' }}
-        run: |
-          for i in $(seq 1 12); do
-            if curl -fsS --max-time 5 "https://${DOMAIN}/" > /dev/null && \
-               curl -fsS --max-time 5 "https://${DOMAIN}/api/health/" | grep -q '"ok"'; then
-              echo "Health check passed on attempt ${i}"
-              exit 0
-            fi
-            echo "Waiting for https://${DOMAIN} (attempt ${i}/12)..."
-            sleep 3
-          done
-          echo "Health check FAILED for https://${DOMAIN}"
-          exit 1
