@@ -1,9 +1,19 @@
+import { useRef } from "react";
 import { Heart, Shield, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import heroCrest from "@/assets/panov-crest-hero.webp";
 import { staggerContainer, staggerItem } from "@/app/motionVariants";
+import { MagneticButton } from "@/app/components/EditorialMotion";
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const crestY = useTransform(scrollYProgress, [0, 1], [0, 38]);
+  const crestScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
+  const crestOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.72]);
   const scrollToHowItWorks = () => {
     document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -15,6 +25,7 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       className="pt-24 pb-14 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 bg-transparent"
     >
@@ -39,25 +50,28 @@ export function Hero() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button
+              <MagneticButton
                 type="button"
                 onClick={scrollToHowItWorks}
-                className="w-full sm:w-auto px-7 py-3.5 text-sm font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] transition-colors shadow-[0_12px_28px_-12px_rgba(124,29,46,0.55)]"
+                className="btn-sheen w-full sm:w-auto px-7 py-3.5 text-sm font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] shadow-[0_12px_28px_-12px_rgba(124,29,46,0.55)]"
               >
                 Узнать, как это проходит
-              </button>
-              <button
+              </MagneticButton>
+              <MagneticButton
                 type="button"
                 onClick={openTestimonies}
-                className="w-full sm:w-auto px-7 py-3.5 text-sm font-medium rounded-full border border-[#CFC3B1] bg-[#FFFDF9]/80 text-[#1F1B18] hover:border-[#7C1D2E] hover:text-[#7C1D2E] transition-colors"
+                className="w-full sm:w-auto px-7 py-3.5 text-sm font-medium rounded-full border border-[#CFC3B1] bg-[#FFFDF9]/85 text-[#1F1B18] hover:border-[#7C1D2E] hover:text-[#7C1D2E] hover:shadow-[0_12px_26px_-18px_rgba(62,38,24,0.3)] transition-all duration-200"
               >
                 Читать свидетельства
-              </button>
+              </MagneticButton>
             </div>
           </div>
 
           <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end">
-            <figure className="w-full max-w-[350px] sm:max-w-[420px] select-none">
+            <motion.figure
+              style={{ y: crestY, scale: crestScale, opacity: crestOpacity }}
+              className="w-full max-w-[350px] sm:max-w-[420px] select-none will-change-transform"
+            >
               <img
                 src={heroCrest}
                 alt="Герб служения «Кровь Христа» с крестом Иисуса"
@@ -67,7 +81,7 @@ export function Hero() {
                 decoding="async"
                 className="w-full h-auto object-contain mix-blend-multiply"
               />
-            </figure>
+            </motion.figure>
           </div>
         </div>
 

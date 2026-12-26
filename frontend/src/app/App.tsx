@@ -31,7 +31,9 @@ import { SEOHead } from "@/app/components/SEOHead";
 import { DEFAULT_KEYWORDS, getSEOForPath } from "@/app/seo";
 import { isMenuContentRoute } from "@/app/routes";
 import { pageTransition } from "@/app/motionVariants";
-import { motion, AnimatePresence } from "motion/react";
+import { ScrollProgressBar, SmoothScrollProvider } from "@/app/components/EditorialMotion";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
+import "lenis/dist/lenis.css";
 import { useEffect, useState, useRef } from "react";
 
 const goHome = () => window.history.pushState({}, "", "/");
@@ -338,47 +340,50 @@ export default function App() {
   };
 
   return (
-    <>
-      <SEOHead title={seo.title} description={seo.description} keywords={DEFAULT_KEYWORDS} />
-      <div className="min-h-screen overflow-x-hidden">
-        <div ref={wrapperRef} className="relative w-full" style={{ minHeight: wrapperMinHeight }}>
-          <div className="site-backdrop absolute inset-0 z-0 w-full" aria-hidden />
-          <div ref={contentColumnRef} className="relative z-10">
-            <Header />
-          {/* initial={false} — первую страницу показываем сразу, без проявления
-              из opacity: 0. Анимация остаётся только на переходах между
-              разделами, где она читается как намеренная. */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pageKey}
-              initial={pageTransition.initial}
-              animate={pageTransition.animate}
-              exit={pageTransition.exit}
-              transition={pageTransition.transition}
-            >
-              {/* Маршруты взаимоисключающие по типу Route, поэтому цепочка
-                  проверок «а не показан ли другой раздел» больше не нужна. */}
-              {route.kind === "payment" && <div className="editorial-surface"><PaymentSuccess onBack={backHome} /></div>}
-              {route.kind === "documents" && <div className="editorial-surface"><DocumentsPage onBack={backHome} /></div>}
-              {route.kind === "contacts" && <ContactsPage onBack={backHome} />}
-              {route.kind === "content" && renderContentPage()}
-              {route.kind === "home" && (
-                <main>
-                  <Hero />
-                  <HowItWorksSection />
-                  <TestimoniesPreviewSection />
-                  <AboutUsSection />
-                  <FaqSection />
-                  <ContactForm />
-                </main>
-              )}
-            </motion.div>
-          </AnimatePresence>
-            <Footer />
-            <div id={SENTINEL_ID} aria-hidden className="pointer-events-none" />
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider>
+        <SEOHead title={seo.title} description={seo.description} keywords={DEFAULT_KEYWORDS} />
+        <ScrollProgressBar />
+        <div className="min-h-screen overflow-x-hidden">
+          <div ref={wrapperRef} className="relative w-full" style={{ minHeight: wrapperMinHeight }}>
+            <div className="site-backdrop absolute inset-0 z-0 w-full" aria-hidden />
+            <div ref={contentColumnRef} className="relative z-10">
+              <Header />
+            {/* initial={false} — первую страницу показываем сразу, без проявления
+                из opacity: 0. Анимация остаётся только на переходах между
+                разделами, где она читается как намеренная. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pageKey}
+                initial={pageTransition.initial}
+                animate={pageTransition.animate}
+                exit={pageTransition.exit}
+                transition={pageTransition.transition}
+              >
+                {/* Маршруты взаимоисключающие по типу Route, поэтому цепочка
+                    проверок «а не показан ли другой раздел» больше не нужна. */}
+                {route.kind === "payment" && <div className="editorial-surface"><PaymentSuccess onBack={backHome} /></div>}
+                {route.kind === "documents" && <div className="editorial-surface"><DocumentsPage onBack={backHome} /></div>}
+                {route.kind === "contacts" && <ContactsPage onBack={backHome} />}
+                {route.kind === "content" && renderContentPage()}
+                {route.kind === "home" && (
+                  <main>
+                    <Hero />
+                    <HowItWorksSection />
+                    <TestimoniesPreviewSection />
+                    <AboutUsSection />
+                    <FaqSection />
+                    <ContactForm />
+                  </main>
+                )}
+              </motion.div>
+            </AnimatePresence>
+              <Footer />
+              <div id={SENTINEL_ID} aria-hidden className="pointer-events-none" />
+            </div>
           </div>
         </div>
-      </div>
-    </>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }

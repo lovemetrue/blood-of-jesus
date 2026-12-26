@@ -2,6 +2,7 @@ import { Send, Mail, User, MessageSquare, Phone, Lock, CheckCircle2 } from "luci
 import { useState } from "react";
 import { motion } from "motion/react";
 import { fadeSlideUp, viewportOnce } from "@/app/motionVariants";
+import { MagneticButton } from "@/app/components/EditorialMotion";
 
 const API_CONTACT_URL = "/api/contact/";
 
@@ -246,14 +247,14 @@ export function ContactForm() {
               <p className="text-[#9E1C2E] text-sm">{submitError}</p>
             )}
 
-            <button
+            <MagneticButton
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] transition-colors shadow-[0_12px_28px_-12px_rgba(124,29,46,0.5)] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-sheen w-full flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] shadow-[0_12px_28px_-12px_rgba(124,29,46,0.5)] disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Send className="w-4 h-4" />
               {isSubmitting ? "Отправка..." : "Отправить заявку"}
-            </button>
+            </MagneticButton>
 
             <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#6B6259]">
               <Lock className="w-3.5 h-3.5 text-[#9E7B47] shrink-0" />

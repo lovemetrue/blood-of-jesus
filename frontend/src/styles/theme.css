@@ -146,3 +146,72 @@
 .editorial-surface button.bg-\[\#7C1D2E\] {
   color: #FFFDF9 !important;
 }
+
+/* Шёлковый световой блик на главных CTA-кнопках */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 251, 240, 0.26) 50%,
+    transparent 72%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  transform: translateX(125%);
+}
+.btn-sheen:hover {
+  box-shadow: 0 18px 36px -14px rgba(124, 29, 46, 0.58);
+}
+
+/* Тёплый пергаментный свет под курсором (Cursor Spotlight) на карточках */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(158, 123, 71, 0.12),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spotlight-card:hover {
+  transform: translateY(-3px);
+  border-color: #D2C0A4;
+  box-shadow: 0 22px 46px -26px rgba(62, 38, 24, 0.24);
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-sheen::after,
+  .spotlight-card::before {
+    display: none;
+  }
+  .spotlight-card:hover {
+    transform: none;
+  }
+}

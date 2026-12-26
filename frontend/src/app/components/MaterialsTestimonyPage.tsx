@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ArticlePageLayout } from "./ArticlePageLayout";
+import { handleSpotlightMove } from "./EditorialMotion";
 import { staggerContainer, staggerItem } from "../motionVariants";
 import { crestIcon, testimonies } from "../data/testimonies";
 
@@ -47,7 +48,8 @@ export function MaterialsTestimonyPage({ onBack }: { onBack: () => void }) {
       {activeTestimony && activeIndex !== null && (
         <motion.div
           key="testimony-backdrop"
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1C1714]/65 p-4 backdrop-blur-xs"
+          data-lenis-prevent
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1C1714]/65 p-4 backdrop-blur-xs overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="testimony-modal-title"
@@ -141,8 +143,9 @@ export function MaterialsTestimonyPage({ onBack }: { onBack: () => void }) {
           <motion.article
             key={testimony.id}
             variants={staggerItem}
-            transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#FAF7F2] p-5 transition-shadow hover:shadow-[0_14px_32px_-20px_rgba(62,38,24,0.2)]"
+            onMouseMove={handleSpotlightMove}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="spotlight-card flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#FAF7F2] p-5"
           >
             <div className="mb-3.5 flex items-center gap-3">
               <img

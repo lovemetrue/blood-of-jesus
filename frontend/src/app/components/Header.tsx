@@ -1,6 +1,7 @@
 import { Menu, X, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/panov-crest-emblem.webp";
+import { MagneticButton } from "@/app/components/EditorialMotion";
 
 interface DropdownItem {
   label: string;
@@ -46,19 +47,22 @@ function DropdownMenu({
       </button>
 
       <div
-        className={`absolute top-full left-0 mt-2 min-w-[240px] max-h-[70vh] overflow-y-auto bg-[#FFFDF9] rounded-xl shadow-[0_20px_45px_-18px_rgba(31,27,24,0.2)] border border-[#E5DDD0] transition-all duration-200 ${
+        className={`absolute top-full left-0 pt-2 z-50 transition-all duration-150 ${
           isOpen
             ? "opacity-100 visible translate-y-0"
-            : "opacity-0 invisible -translate-y-1.5 pointer-events-none"
+            : "opacity-0 invisible -translate-y-1 pointer-events-none"
         }`}
       >
-        <div className="py-1.5">
+        <div
+          data-lenis-prevent
+          className="min-w-[250px] max-h-[70vh] overflow-y-auto bg-[#FFFDF9] rounded-xl shadow-[0_20px_45px_-18px_rgba(31,27,24,0.2)] border border-[#E5DDD0] py-1.5"
+        >
           {items.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={item.onClick}
-              className="w-full text-left px-4 py-2 text-xs text-[#4A423B] hover:text-[#7C1D2E] hover:bg-[#F6F0E5] transition-colors duration-150"
+              className="w-full text-left px-4 py-2 text-[13px] text-[#4A423B] hover:text-[#7C1D2E] hover:bg-[#F6F0E5] transition-colors duration-150"
             >
               {item.label}
             </button>
@@ -72,11 +76,65 @@ function DropdownMenu({
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const pathname = window.location.pathname.replace(/\/$/, "") || "/";
   const isOnSubPage = pathname !== "/";
 
+  const cancelCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openDropdown = (name: string) => {
+    cancelCloseTimer();
+    setActiveDropdown(name);
+  };
+
+  const scheduleCloseDropdown = () => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveDropdown(null);
+      closeTimerRef.current = null;
+    }, 150);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        cancelCloseTimer();
+        setActiveDropdown(null);
+        setIsMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        cancelCloseTimer();
+        setActiveDropdown(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      cancelCloseTimer();
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, []);
+
   const closeMenus = () => {
+    cancelCloseTimer();
     setIsMenuOpen(false);
     setActiveDropdown(null);
   };
@@ -120,7 +178,14 @@ export function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 bg-[#FAF7F2]/92 backdrop-blur-md border-b border-[#E5DDD0] z-50">
+    <header
+      ref={headerRef}
+      className={`fixed top-0 left-0 right-0 backdrop-blur-md border-b border-[#E5DDD0] z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-[#FAF7F2]/96 shadow-[0_12px_32px_-22px_rgba(31,27,24,0.24)]"
+          : "bg-[#FAF7F2]/88"
+      }`}
+    >
       <div className="max-w-[68rem] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex justify-between items-center h-16">
           <a
@@ -167,10 +232,12 @@ export function Header() {
               items={teachingItems}
               isOpen={activeDropdown === "teaching"}
               onToggle={() =>
-                setActiveDropdown(activeDropdown === "teaching" ? null : "teaching")
+                activeDropdown === "teaching"
+                  ? closeMenus()
+                  : openDropdown("teaching")
               }
-              onMouseEnter={() => setActiveDropdown("teaching")}
-              onMouseLeave={() => setActiveDropdown(null)}
+              onMouseEnter={() => openDropdown("teaching")}
+              onMouseLeave={scheduleCloseDropdown}
             />
 
             <DropdownMenu
@@ -178,10 +245,12 @@ export function Header() {
               items={materialsItems}
               isOpen={activeDropdown === "materials"}
               onToggle={() =>
-                setActiveDropdown(activeDropdown === "materials" ? null : "materials")
+                activeDropdown === "materials"
+                  ? closeMenus()
+                  : openDropdown("materials")
               }
-              onMouseEnter={() => setActiveDropdown("materials")}
-              onMouseLeave={() => setActiveDropdown(null)}
+              onMouseEnter={() => openDropdown("materials")}
+              onMouseLeave={scheduleCloseDropdown}
             />
 
             <button
@@ -192,13 +261,13 @@ export function Header() {
               Вопросы
             </button>
 
-            <button
+            <MagneticButton
               type="button"
               onClick={() => navigateToSection("contact")}
-              className="px-4 py-2 text-xs font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] transition-colors duration-200 shadow-sm"
+              className="btn-sheen px-4 py-2 text-xs font-medium bg-[#7C1D2E] text-[#FFFDF9] rounded-full hover:bg-[#641524] shadow-sm"
             >
               Связаться
-            </button>
+            </MagneticButton>
           </nav>
 
           {/* Mobile Menu Button */}

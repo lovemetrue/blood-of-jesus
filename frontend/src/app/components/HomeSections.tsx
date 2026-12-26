@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   ChevronDown,
@@ -8,7 +8,14 @@ import {
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import { fadeSlideUp, viewportOnce } from "@/app/motionVariants";
+import {
+  EDITORIAL_EASE,
+  fadeSlideUp,
+  staggerContainer,
+  staggerItem,
+  viewportOnce,
+} from "@/app/motionVariants";
+import { handleSpotlightMove } from "@/app/components/EditorialMotion";
 import { crestIcon, testimonies } from "../data/testimonies";
 
 const NEEDS = [
@@ -114,11 +121,19 @@ export function HowItWorksSection() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 gap-5"
+          variants={staggerContainer}
+          initial="initial"
+          whileInView="inView"
+          viewport={viewportOnce}
+        >
           {STEPS.map((step) => (
-            <div
+            <motion.div
               key={step.num}
-              className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_12px_32px_-20px_rgba(62,38,24,0.14)] space-y-3"
+              variants={staggerItem}
+              onMouseMove={handleSpotlightMove}
+              className="spotlight-card rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_12px_32px_-20px_rgba(62,38,24,0.14)] space-y-3"
             >
               <div className="flex items-baseline gap-3">
                 <span className="font-editorial text-3xl font-semibold text-[#9E7B47] leading-none">
@@ -129,9 +144,9 @@ export function HowItWorksSection() {
                 </h3>
               </div>
               <p className="text-sm text-[#575049] leading-relaxed">{step.text}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {PRINCIPLES.map((p) => {
@@ -191,18 +206,26 @@ export function TestimoniesPreviewSection() {
           <button
             type="button"
             onClick={openAllTestimonies}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
+            className="group inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
           >
             <span>Читать все {testimonies.length} свидетельств</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          variants={staggerContainer}
+          initial="initial"
+          whileInView="inView"
+          viewport={viewportOnce}
+        >
           {featured.map((t) => (
-            <article
+            <motion.article
               key={t.id}
-              className="flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 shadow-[0_14px_36px_-22px_rgba(62,38,24,0.16)]"
+              variants={staggerItem}
+              onMouseMove={handleSpotlightMove}
+              className="spotlight-card flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 shadow-[0_14px_36px_-22px_rgba(62,38,24,0.16)]"
             >
               <div className="flex items-center gap-3 mb-4">
                 <img
@@ -227,14 +250,14 @@ export function TestimoniesPreviewSection() {
               <button
                 type="button"
                 onClick={openAllTestimonies}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
+                className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
               >
                 <span>Читать полностью</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   );
@@ -285,11 +308,22 @@ export function FaqSection() {
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-[#575049] leading-relaxed">
-                    {item.a}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key="faq-answer"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-5 text-sm text-[#575049] leading-relaxed">
+                        {item.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
