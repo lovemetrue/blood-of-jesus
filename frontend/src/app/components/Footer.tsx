@@ -103,7 +103,7 @@ export function Footer() {
               className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs flex items-center gap-2"
             >
               <FileText className="w-3.5 h-3.5 text-[#C9A66B]" />
-              Реквизиты и договор оферты
+              Реквизиты
             </a>
           </div>
         </div>
