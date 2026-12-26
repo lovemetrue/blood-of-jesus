@@ -13,6 +13,18 @@ from django.db import connection
 logger = logging.getLogger(__name__)
 
 
+@require_http_methods(['GET'])
+def health_check(request):
+    """Лёгкая проверка доступности Django и PostgreSQL для CI/CD и мониторинга."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+        return JsonResponse({'status': 'ok'})
+    except Exception:
+        logger.exception('Health check failed')
+        return JsonResponse({'status': 'error'}, status=503)
+
+
 def _send_contact_notifications(contact):
     """Отправляет уведомления о новой заявке: админу и автоответ отправителю.
 

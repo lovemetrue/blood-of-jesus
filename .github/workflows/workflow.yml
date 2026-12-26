@@ -1,4 +1,4 @@
-# CI/CD: тесты, сборка в Docker Hub, деплой на VPS
+# CI/CD: определение изменений, параллельные тесты и сборка, zero-downtime деплой на VPS
 name: CI/CD Pipeline
 
 on:
@@ -7,15 +7,68 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    # ========== ТЕСТИРОВАНИЕ ==========
+  # ========== ОПРЕДЕЛЕНИЕ ИЗМЕНЁННЫХ КОМПОНЕНТОВ ==========
+  changes:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ['3.12']
-        node: ['20']
+    outputs:
+      backend: ${{ steps.resolve.outputs.backend }}
+      frontend: ${{ steps.resolve.outputs.frontend }}
+      deps: ${{ steps.resolve.outputs.deps }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - 'docker-compose.prod.yml'
+              - '.github/workflows/workflow.yml'
+            frontend:
+              - 'frontend/**'
+              - 'docker-compose.prod.yml'
+              - '.github/workflows/workflow.yml'
+            deps:
+              - 'backend/requirements.txt'
+              - 'frontend/package-lock.json'
+              - 'package-lock.json'
+              - 'yarn.lock'
+
+      - name: Resolve targets
+        id: resolve
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
+            echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
+            echo "deps=${{ steps.filter.outputs.deps }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ========== ТЕСТЫ БЭКЕНДА (ТОЛЬКО ПРИ ИЗМЕНЕНИИ BACKEND) ==========
+  test-backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
 
     services:
       postgres:
@@ -28,8 +81,8 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
+          --health-interval 5s
+          --health-timeout 3s
           --health-retries 5
 
     steps:
@@ -39,65 +92,56 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: '3.12'
           cache: 'pip'
           cache-dependency-path: 'backend/requirements.txt'
 
       - name: Install Python deps
-        run: |
-          cd backend
-          pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest pytest-django pytest-cov
+        run: pip install --disable-pip-version-check -r backend/requirements.txt
 
-      - name: Run Django tests
+      - name: Run Django checks and tests
+        working-directory: backend
         env:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
           POSTGRES_DB: test_db
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          SECRET_KEY: ${{ secrets.SECRET_KEY || 'test-secret-key-min-50-chars' }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY || 'test-secret-key-min-50-chars-for-ci-only' }}
           DEBUG: 'True'
           ALLOWED_HOSTS: localhost,127.0.0.1
         run: |
-          cd backend
           python manage.py check --deploy
           python manage.py test --noinput --parallel
-          pytest --cov=. --cov-report=xml --cov-fail-under=0 || true
+
+  # ========== ПРОВЕРКА СБОРКИ ФРОНТЕНДА (ТОЛЬКО ПРИ ИЗМЕНЕНИИ FRONTEND) ==========
+  test-frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: '20'
           cache: 'npm'
           cache-dependency-path: 'frontend/package-lock.json'
 
-      - name: Install Node.js deps
+      - name: Install and build frontend
+        working-directory: frontend
         run: |
-          cd frontend
           npm ci
-
-      - name: Build frontend
-        run: |
-          cd frontend
           npm run build
 
-      - name: Upload test results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-results
-          path: |
-            backend/coverage.xml
-            backend/.coverage
-
+  # ========== DEPENDENCY SUBMISSION (ТОЛЬКО ПРИ ИЗМЕНЕНИИ ЗАВИСИМОСТЕЙ) ==========
   dependency-submission:
-    # ========== DEPENDENCY SUBMISSION (DEPENDABOT ALERTS) ==========
-    # Нативная подача зависимостей в GitHub Dependency Graph на каждый push,
-    # чтобы Dependabot alerts были максимально точными без PR-флоу.
+    needs: changes
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.changes.outputs.deps == 'true'
     permissions:
       contents: write
       id-token: write
@@ -108,10 +152,13 @@ jobs:
       - name: Component detection (dependency submission)
         uses: advanced-security/component-detection-dependency-submission-action@v0.1.1
 
-  # ========== СБОРКА И ПУШ В DOCKER HUB ==========
-  build-and-push:
-    needs: test
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+  # ========== ПАРАЛЛЕЛЬНАЯ СБОРКА BACKEND (ОТДЕЛЬНЫЙ GHA CACHE SCOPE) ==========
+  build-backend:
+    needs: [changes, test-backend]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) &&
+      needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -130,7 +177,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata (backend)
-        id: meta-backend
+        id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}-backend
@@ -140,8 +187,44 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+  # ========== ПАРАЛЛЕЛЬНАЯ СБОРКА FRONTEND (ОТДЕЛЬНЫЙ GHA CACHE SCOPE) ==========
+  build-frontend:
+    needs: [changes, test-frontend]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) &&
+      needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Extract metadata (frontend)
-        id: meta-frontend
+        id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}-frontend
@@ -151,43 +234,36 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
-      - name: Build and push backend
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta-backend.outputs.tags }}
-          labels: ${{ steps.meta-backend.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
       - name: Build and push frontend
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/amd64
           push: true
-          tags: ${{ steps.meta-frontend.outputs.tags }}
-          labels: ${{ steps.meta-frontend.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
-  # ========== ДЕПЛОЙ НА VPS ==========
+  # ========== ZERO-DOWNTIME ДЕПЛОЙ НА VPS ==========
   deploy:
-    needs: build-and-push
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: [changes, build-backend, build-frontend]
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+    if: >-
+      always() &&
+      !cancelled() &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') &&
+      needs.changes.result == 'success' &&
+      (needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true') &&
+      (needs.changes.outputs.backend != 'true' || needs.build-backend.result == 'success') &&
+      (needs.changes.outputs.frontend != 'true' || needs.build-frontend.result == 'success')
     runs-on: ubuntu-latest
-    env:
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/www/blood-of-jesus' }}
-      IMAGE_TAG: ${{ github.ref_name }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
@@ -197,6 +273,11 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          BRANCH: ${{ github.ref_name }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/www/blood-of-jesus' }}
+          IMAGE_TAG: ${{ github.ref_name }}
+          DEPLOY_BACKEND: ${{ needs.changes.outputs.backend }}
+          DEPLOY_FRONTEND: ${{ needs.changes.outputs.frontend }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           DOCKERHUB_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
@@ -207,91 +288,87 @@ jobs:
           YOOKASSA_SHOP_ID: ${{ secrets.YOOKASSA_SHOP_ID }}
           YOOKASSA_SECRET_KEY: ${{ secrets.YOOKASSA_SECRET_KEY }}
         run: |
-          BRANCH="${{ github.ref_name }}"
-          DEPLOY_PATH="${{ vars.DEPLOY_PATH || '/www/blood-of-jesus' }}"
-          cat > deploy.sh << DEPLOY_EOF
-          #!/bin/bash
-          set -e
-          echo "=== Деплой ==="
+          {
+            printf 'export DEPLOY_PATH=%q\n' "$DEPLOY_PATH"
+            printf 'export BRANCH=%q\n' "$BRANCH"
+            printf 'export IMAGE_TAG=%q\n' "$IMAGE_TAG"
+            printf 'export DEPLOY_BACKEND=%q\n' "$DEPLOY_BACKEND"
+            printf 'export DEPLOY_FRONTEND=%q\n' "$DEPLOY_FRONTEND"
+            printf 'export DOCKERHUB_IMAGE=%q\n' "$DOCKERHUB_IMAGE"
+            printf 'export DOCKERHUB_USERNAME=%q\n' "$DOCKERHUB_USERNAME"
+            printf 'export DOCKERHUB_TOKEN=%q\n' "$DOCKERHUB_TOKEN"
+            printf 'export POSTGRES_DB=%q\n' "$POSTGRES_DB"
+            printf 'export POSTGRES_USER=%q\n' "$POSTGRES_USER"
+            printf 'export POSTGRES_PASSWORD=%q\n' "$POSTGRES_PASSWORD"
+            printf 'export SECRET_KEY=%q\n' "$SECRET_KEY"
+            printf 'export YOOKASSA_SHOP_ID=%q\n' "$YOOKASSA_SHOP_ID"
+            printf 'export YOOKASSA_SECRET_KEY=%q\n' "$YOOKASSA_SECRET_KEY"
+            cat <<'REMOTE_EOF'
+          set -euo pipefail
+          echo "=== Деплой (backend=$DEPLOY_BACKEND, frontend=$DEPLOY_FRONTEND) ==="
           cd "$DEPLOY_PATH"
 
           git fetch origin
-          git reset --hard origin/$BRANCH
+          git reset --hard "origin/$BRANCH"
 
-          # Создаем или обновляем .env файл с секретами из GitHub Actions
           if [ ! -f .env ]; then
             cp .env.example .env
           fi
-          
-          # Обновляем переменные окружения из секретов GitHub Actions
-          # Используем более надежный метод с временным файлом для безопасной обработки спецсимволов
-          echo "Обновление .env файла из секретов..."
-          
-          # Функция для безопасного обновления переменной в .env
-          # Удаляет все дубликаты (включая склеенные строки) и обновляет значение
+
+          # Анкоренное обновление переменных (не затирает ключи-подстроки и не ломается на спецсимволах)
           update_env_var() {
-            local var_name=\$1
-            local var_value=\$2
-            if [ -n "\$var_value" ]; then
-              # Удаляем все строки содержащие эту переменную (включая дубликаты и склеенные строки)
-              # Используем более агрессивное удаление для обработки склеенных строк
-              sed -i "/.*\$var_name=.*/d" .env
-              # Добавляем новое значение в конец файла
-              echo "\$var_name=\$var_value" >> .env
+            local var_name="$1"
+            local var_value="$2"
+            if [ -n "$var_value" ]; then
+              grep -v "^${var_name}=" .env > .env.tmp || true
+              printf '%s=%s\n' "$var_name" "$var_value" >> .env.tmp
+              mv .env.tmp .env
             fi
           }
-          
-          # Обновляем переменные (это удалит дубликаты и установит правильные значения)
-          update_env_var "POSTGRES_DB" "\$POSTGRES_DB"
-          update_env_var "POSTGRES_USER" "\$POSTGRES_USER"
-          update_env_var "POSTGRES_PASSWORD" "\$POSTGRES_PASSWORD"
-          update_env_var "SECRET_KEY" "\$SECRET_KEY"
-          update_env_var "YOOKASSA_SHOP_ID" "\$YOOKASSA_SHOP_ID"
-          update_env_var "YOOKASSA_SECRET_KEY" "\$YOOKASSA_SECRET_KEY"
-          
-          # Удаляем пустые строки и дубликаты пустых строк
-          sed -i '/^$/d' .env
-          
-          echo "Проверка .env файла (без значений):"
-          grep -E "^(POSTGRES_|SECRET_KEY|YOOKASSA_)" .env | sed 's/=.*/=***/' || echo "Не найдено переменных БД"
 
-          echo "\$DOCKERHUB_TOKEN" | docker login -u "\$DOCKERHUB_USERNAME" --password-stdin
+          update_env_var "POSTGRES_DB" "$POSTGRES_DB"
+          update_env_var "POSTGRES_USER" "$POSTGRES_USER"
+          update_env_var "POSTGRES_PASSWORD" "$POSTGRES_PASSWORD"
+          update_env_var "SECRET_KEY" "$SECRET_KEY"
+          update_env_var "YOOKASSA_SHOP_ID" "$YOOKASSA_SHOP_ID"
+          update_env_var "YOOKASSA_SECRET_KEY" "$YOOKASSA_SECRET_KEY"
+          chmod 600 .env
 
-          export DOCKERHUB_IMAGE="\$DOCKERHUB_IMAGE"
-          export IMAGE_TAG="\$IMAGE_TAG"
-          docker compose -f docker-compose.prod.yml pull
-          docker compose -f docker-compose.prod.yml down
-          docker compose -f docker-compose.prod.yml up -d
+          # Убираем возможный старый env_vars.sh от предыдущей версии пайплайна
+          rm -f env_vars.sh deploy.sh
 
-          docker compose -f docker-compose.prod.yml exec -T backend python manage.py migrate --noinput
-          docker compose -f docker-compose.prod.yml exec -T backend python manage.py collectstatic --noinput --clear
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
 
-          docker system prune -f
+          SERVICES=()
+          [ "$DEPLOY_BACKEND" = "true" ] && SERVICES+=(backend)
+          [ "$DEPLOY_FRONTEND" = "true" ] && SERVICES+=(frontend)
+
+          docker compose -f docker-compose.prod.yml pull "${SERVICES[@]}"
+          docker compose -f docker-compose.prod.yml up -d --remove-orphans "${SERVICES[@]}"
+
+          if [ "$DEPLOY_BACKEND" = "true" ]; then
+            docker compose -f docker-compose.prod.yml exec -T backend python manage.py migrate --noinput
+            docker compose -f docker-compose.prod.yml exec -T backend python manage.py collectstatic --noinput --clear
+          fi
+
+          # Чистим только старые dangling-образы старше 7 дней, не трогая соседние проекты на VPS
+          docker image prune -f --filter "until=168h"
           echo "=== Готово ==="
-          DEPLOY_EOF
-
-          chmod +x deploy.sh
-          scp -o StrictHostKeyChecking=no deploy.sh "$VPS_USER@$VPS_HOST:$DEPLOY_PATH/"
-          
-          # Создаем временный файл с переменными окружения для безопасной передачи
-          cat > env_vars.sh << ENV_EOF
-          export DOCKERHUB_IMAGE="$DOCKERHUB_IMAGE"
-          export IMAGE_TAG="$IMAGE_TAG"
-          export DOCKERHUB_USERNAME="$DOCKERHUB_USERNAME"
-          export DOCKERHUB_TOKEN="$DOCKERHUB_TOKEN"
-          export POSTGRES_DB="$POSTGRES_DB"
-          export POSTGRES_USER="$POSTGRES_USER"
-          export POSTGRES_PASSWORD="$POSTGRES_PASSWORD"
-          export SECRET_KEY="$SECRET_KEY"
-          export YOOKASSA_SHOP_ID="$YOOKASSA_SHOP_ID"
-          export YOOKASSA_SECRET_KEY="$YOOKASSA_SECRET_KEY"
-          ENV_EOF
-          
-          scp -o StrictHostKeyChecking=no env_vars.sh "$VPS_USER@$VPS_HOST:$DEPLOY_PATH/"
-          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" \
-            "cd $DEPLOY_PATH && source env_vars.sh && bash deploy.sh && rm -f env_vars.sh"
+          REMOTE_EOF
+          } | ssh -o StrictHostKeyChecking=accept-new "$VPS_USER@$VPS_HOST" 'bash -s'
 
       - name: Health check
+        env:
+          DOMAIN: ${{ vars.DOMAIN || 'bloodofjesus.ru' }}
         run: |
-          sleep 15
-          curl -sf "https://${{ vars.DOMAIN }}/api/health/" || curl -sf "http://${{ secrets.VPS_HOST }}:80/api/health/" || true
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 5 "https://${DOMAIN}/" > /dev/null && \
+               curl -fsS --max-time 5 "https://${DOMAIN}/api/health/" | grep -q '"ok"'; then
+              echo "Health check passed on attempt ${i}"
+              exit 0
+            fi
+            echo "Waiting for https://${DOMAIN} (attempt ${i}/12)..."
+            sleep 3
+          done
+          echo "Health check FAILED for https://${DOMAIN}"
+          exit 1
