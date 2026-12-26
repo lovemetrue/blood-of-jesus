@@ -361,6 +361,10 @@ jobs:
           DOMAIN="${DOMAIN#https://}"
           DOMAIN="${DOMAIN#http://}"
           DOMAIN="${DOMAIN%/}"
+          # Защита от опечатки в GitHub vars.DOMAIN (например, 'bloodofjesus' без TLD)
+          if [[ "$DOMAIN" != *.* ]]; then
+            DOMAIN="bloodofjesus.ru"
+          fi
           for i in $(seq 1 12); do
             HEALTH_BODY=""
             if curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/" > /dev/null; then
