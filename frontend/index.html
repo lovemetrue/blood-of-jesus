@@ -3,28 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Кровь Христа - служение освобождения</title>
+    <title>Кровь Христа — служение освобождения</title>
 
-    <!--
-      Критический фон. Инлайном и до всех <link> — потому что браузер красит
-      первый кадр, как только разберёт <head>, задолго до того как выполнится
-      бандл и смонтируется React. Если тёмного фона здесь нет, этот первый
-      кадр белый: то самое «белое моргание» перед появлением сайта.
-      Значения должны совпадать с --background / --site-backdrop в
-      src/styles/theme.css.
-    -->
+    <!-- Редакционная типографика (кириллица): Cormorant Garamond для заголовков, Inter для текста -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Критический тёплый пергаментный фон до монтирования React (без мерцания) -->
     <style>
       html {
-        color-scheme: dark;
-        background-color: #000000;
+        color-scheme: light;
+        background-color: #FAF7F2;
       }
       body {
         margin: 0;
         min-height: 100vh;
-        background-color: #000000;
+        color: #1F1B18;
+        background-color: #FAF7F2;
         background-image:
-          radial-gradient(1000px 600px at 20% 12%, #05070d 0%, rgba(6, 7, 13, 0.035) 42%, transparent 70%),
-          linear-gradient(180deg, #000000 0%, #010102 24%, #080d18 58%, #080913 100%);
+          radial-gradient(960px 540px at 50% -10%, rgba(214, 182, 128, 0.22) 0%, rgba(250, 247, 242, 0) 68%),
+          linear-gradient(180deg, #FAF7F2 0%, #F7F1E7 55%, #FAF7F2 100%);
       }
     </style>
 
@@ -35,7 +37,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#DC143C" />
+    <meta name="theme-color" content="#7C1D2E" />
   </head>
 
   <body>

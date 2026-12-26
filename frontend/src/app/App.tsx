@@ -4,6 +4,12 @@ import { MaterialsGuidePage } from "@/app/components/MaterialsGuidePage";
 import { MaterialsPrayersPage } from "@/app/components/MaterialsPrayersPage";
 import { MaterialsTestimonyPage } from "@/app/components/MaterialsTestimonyPage";
 import { AboutUsSection } from "@/app/components/AboutUsSection";
+import { ContactForm } from "@/app/components/ContactForm";
+import {
+  HowItWorksSection,
+  TestimoniesPreviewSection,
+  FaqSection,
+} from "@/app/components/HomeSections";
 import { ContactsPage } from "@/app/components/ContactsPage";
 import { DocumentsPage } from "@/app/components/DocumentsPage";
 // TODO: Раскомментировать когда добавим пожертвования
@@ -26,14 +32,7 @@ import { DEFAULT_KEYWORDS, getSEOForPath } from "@/app/seo";
 import { isMenuContentRoute } from "@/app/routes";
 import { pageTransition } from "@/app/motionVariants";
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState, useRef, lazy, Suspense } from "react";
-
-// three.js + @react-three/fiber — это ~900 КБ из бандла. В критическом пути им
-// делать нечего: градиент фона уже нарисован на body из CSS, а звёздное поле
-// подгружается отдельным чанком и проявляется, когда будет готово.
-const Christian3DBackground = lazy(() =>
-  import("@/app/components/Christian3DBackground").then((m) => ({ default: m.Christian3DBackground }))
-);
+import { useEffect, useState, useRef } from "react";
 
 const goHome = () => window.history.pushState({}, "", "/");
 
@@ -266,7 +265,7 @@ export default function App() {
       window.history.pushState({}, '', href);
 
       const hash = href.includes('#') ? href.split('#')[1] : '';
-      if (hash === 'about' || hash === 'home') {
+      if (['about', 'home', 'how-it-works', 'faq', 'contact'].includes(hash)) {
         setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 100);
       }
     };
@@ -343,16 +342,7 @@ export default function App() {
       <SEOHead title={seo.title} description={seo.description} keywords={DEFAULT_KEYWORDS} />
       <div className="min-h-screen overflow-x-hidden">
         <div ref={wrapperRef} className="relative w-full" style={{ minHeight: wrapperMinHeight }}>
-          {/* Фолбэк — тот же градиент, что и на body: пока грузится чанк с WebGL,
-              слой фона уже на месте и ничего не мигает. */}
-          <Suspense fallback={<div className="site-backdrop absolute inset-0 z-0 w-full" aria-hidden />}>
-            <Christian3DBackground
-              debug={debug}
-              contentColumnHeight={contentColumnHeight}
-              sentinelBottom={sentinelBottom}
-              wrapperMinHeightPx={Math.max(contentColumnHeight, sentinelBottom)}
-            />
-          </Suspense>
+          <div className="site-backdrop absolute inset-0 z-0 w-full" aria-hidden />
           <div ref={contentColumnRef} className="relative z-10">
             <Header />
           {/* initial={false} — первую страницу показываем сразу, без проявления
@@ -368,14 +358,18 @@ export default function App() {
             >
               {/* Маршруты взаимоисключающие по типу Route, поэтому цепочка
                   проверок «а не показан ли другой раздел» больше не нужна. */}
-              {route.kind === "payment" && <PaymentSuccess onBack={backHome} />}
-              {route.kind === "documents" && <DocumentsPage onBack={backHome} />}
+              {route.kind === "payment" && <div className="editorial-surface"><PaymentSuccess onBack={backHome} /></div>}
+              {route.kind === "documents" && <div className="editorial-surface"><DocumentsPage onBack={backHome} /></div>}
               {route.kind === "contacts" && <ContactsPage onBack={backHome} />}
               {route.kind === "content" && renderContentPage()}
               {route.kind === "home" && (
                 <main>
                   <Hero />
+                  <HowItWorksSection />
+                  <TestimoniesPreviewSection />
                   <AboutUsSection />
+                  <FaqSection />
+                  <ContactForm />
                 </main>
               )}
             </motion.div>

@@ -5,22 +5,20 @@ import { ContactForm } from "./ContactForm";
 export function ContactsPage({ onBack }: { onBack: () => void }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="min-h-screen bg-transparent relative overflow-hidden pt-16"
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="min-h-screen bg-transparent relative pt-24 pb-12"
     >
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <motion.button
+      <div className="max-w-4xl mx-auto px-5 sm:px-8">
+        <button
+          type="button"
           onClick={onBack}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ duration: 0.2 }}
-          className="flex items-center gap-2 text-gray-300 hover:text-[#DC143C] transition-colors duration-200 mb-6"
+          className="inline-flex items-center gap-2 text-sm text-[#6B6259] hover:text-[#7C1D2E] transition-colors duration-200 mb-4"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Вернуться на главную</span>
-        </motion.button>
+        </button>
         <ContactForm />
       </div>
     </motion.div>

@@ -2,90 +2,34 @@
 
 :root {
   --font-size: 16px;
-  /* Сайт всегда тёмный. Если здесь окажется светлый цвет, браузер успеет
-     покрасить белый кадр до монтирования React — то самое «белое моргание».
-     Эти же значения продублированы инлайном в index.html, чтобы первый кадр
-     был тёмным ещё до загрузки этого файла. */
-  --background: #000000;
-  --foreground: oklch(0.985 0 0);
-  /* Единый источник правды для фона сайта: используется и body (до JS),
-     и слоем Christian3DBackground (после монтирования). Значения обязаны
-     совпадать — иначе на монтировании будет заметен скачок цвета. */
+  /* Светлая редакционная классика: тёплый пергамент, глубокий эспрессо, винный и античное золото */
+  --background: #FAF7F2;
+  --foreground: #1F1B18;
   --site-backdrop:
-    radial-gradient(1000px 600px at 20% 12%, #05070d 0%, rgba(6, 7, 13, 0.035) 42%, transparent 70%),
-    linear-gradient(180deg, #000000 0%, #010102 24%, #080d18 58%, #080913 100%);
-  --card: #ffffff;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #030213;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.0058 264.53);
-  --secondary-foreground: #030213;
-  --muted: #ececf0;
-  --muted-foreground: #717182;
-  --accent: #e9ebef;
-  --accent-foreground: #030213;
-  --destructive: #d4183d;
-  --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: transparent;
-  --input-background: #f3f3f5;
-  --switch-background: #cbced4;
+    radial-gradient(960px 540px at 50% -10%, rgba(214, 182, 128, 0.22) 0%, rgba(250, 247, 242, 0) 68%),
+    linear-gradient(180deg, #FAF7F2 0%, #F7F1E7 55%, #FAF7F2 100%);
+  --card: #FFFDF9;
+  --card-foreground: #1F1B18;
+  --popover: #FFFDF9;
+  --popover-foreground: #1F1B18;
+  --primary: #7C1D2E;
+  --primary-foreground: #FFFDF9;
+  --secondary: #F3ECE1;
+  --secondary-foreground: #1F1B18;
+  --muted: #EFE7DA;
+  --muted-foreground: #6B6259;
+  --accent: #F4ECDC;
+  --accent-foreground: #5C4321;
+  --destructive: #9E1C2E;
+  --destructive-foreground: #FFFDF9;
+  --border: #E5DDD0;
+  --input: #DDD3C3;
+  --input-background: #FFFDF9;
+  --switch-background: #D5CBB9;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --ring: #9E7B47;
+  --radius: 0.75rem;
 }
 
 @theme inline {
@@ -110,27 +54,12 @@
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Фон сайта. Один класс на два потребителя: body (красит первый кадр ещё до
-   загрузки JS) и обёртка Christian3DBackground (держит WebGL-канвас). */
 .site-backdrop {
   background: var(--site-backdrop);
   background-color: var(--background);
@@ -141,23 +70,21 @@
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background text-foreground;
-    background-image: var(--site-backdrop);
-  }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
   html {
     font-size: var(--font-size);
     min-height: 100vh;
-    /* Тёмные системные элементы (скроллбары, автозаполнение) — иначе они
-       вспыхивают светлым на тёмном фоне. */
-    color-scheme: dark;
+    color-scheme: light;
     background-color: var(--background);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    background-image: var(--site-backdrop);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body,
@@ -165,45 +92,57 @@
     min-height: 100vh;
   }
 
-  h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h2 {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
+  h1,
+  h2,
   h3 {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
   }
+}
 
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  label {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  button {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  input {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.5;
-  }
+/* Автоматическая адаптация внутренних статей (Учение, Молитвы, Документы) под светлую палитру */
+.editorial-surface {
+  color: #3A332D;
+}
+.editorial-surface h1,
+.editorial-surface h2,
+.editorial-surface h3,
+.editorial-surface h4,
+.editorial-surface strong,
+.editorial-surface .text-white {
+  color: #1F1B18 !important;
+}
+.editorial-surface .text-gray-100,
+.editorial-surface .text-gray-200,
+.editorial-surface .text-gray-300 {
+  color: #3E3731 !important;
+}
+.editorial-surface .text-gray-400,
+.editorial-surface .text-gray-500 {
+  color: #6B6259 !important;
+}
+.editorial-surface .bg-gray-900\/50,
+.editorial-surface .bg-gray-900\/60,
+.editorial-surface .bg-gray-900\/70,
+.editorial-surface .bg-gray-900\/80,
+.editorial-surface .bg-gray-900,
+.editorial-surface .bg-gray-800\/50,
+.editorial-surface .bg-gray-800\/60,
+.editorial-surface .bg-gray-800,
+.editorial-surface .bg-\[\#0f1322\]\/85,
+.editorial-surface .bg-\[\#0a0f1b\]\/95,
+.editorial-surface .bg-black\/30,
+.editorial-surface .bg-black\/40 {
+  background-color: #F6F0E5 !important;
+}
+.editorial-surface .border-gray-800,
+.editorial-surface .border-gray-700,
+.editorial-surface .border-gray-600 {
+  border-color: #E5DDD0 !important;
+}
+.editorial-surface a.bg-\[\#DC143C\],
+.editorial-surface button.bg-\[\#DC143C\],
+.editorial-surface a.bg-\[\#7C1D2E\],
+.editorial-surface button.bg-\[\#7C1D2E\] {
+  color: #FFFDF9 !important;
 }

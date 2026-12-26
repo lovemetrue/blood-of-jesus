@@ -2,61 +2,68 @@ import { Youtube, Send, Mail, Phone, MapPin, FileText } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-gray-950 border-t border-red-900/20 text-white py-12 sm:py-16 lg:py-20 px-6 sm:px-8 lg:px-12 xl:px-16" role="contentinfo">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+    <footer
+      className="bg-[#1C1714] border-t border-[#322923] text-[#EFE7DA] py-12 sm:py-16 px-5 sm:px-8 lg:px-12"
+      role="contentinfo"
+    >
+      <div className="max-w-[68rem] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           <div>
-            <h3 className="text-lg font-bold mb-3">
+            <h3 className="text-xl font-semibold text-[#FAF7F2] mb-3">
               Служение освобождения: «Кровь Христа»
             </h3>
-            <p className="text-red-100 leading-relaxed text-xs mb-3">
-              Освобождение и восстановления через любовь Иисуса Христа.
+            <p className="text-[#BDB3A7] leading-relaxed text-xs mb-4">
+              Освобождение и восстановление через любовь Иисуса Христа.
             </p>
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               <a
                 href="https://www.youtube.com/@BloodandWaterRU"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 bg-white/10 rounded-md flex items-center justify-center hover:bg-white/20 transition-colors"
+                className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-[#9E7B47]/30 transition-colors"
                 aria-label="YouTube"
               >
-                <Youtube className="w-4 h-4" />
+                <Youtube className="w-4 h-4 text-[#FAF7F2]" />
               </a>
               <a
                 href="https://t.me/lifespeakingteam"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 bg-white/10 rounded-md flex items-center justify-center hover:bg-white/20 transition-colors"
+                className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-[#9E7B47]/30 transition-colors"
                 aria-label="Telegram"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 text-[#FAF7F2]" />
               </a>
             </div>
           </div>
 
           <nav aria-label="Навигация в футере">
-            <h4 className="text-base font-semibold mb-3">
+            <h4 className="text-sm font-semibold text-[#FAF7F2] uppercase tracking-wider mb-3">
               Навигация
             </h4>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               <li>
-                <a href="/" className="text-red-100 hover:text-white transition-colors text-xs">
+                <a href="/" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs">
                   Главная
                 </a>
               </li>
               <li>
-                <a href="/materials/guides" className="text-red-100 hover:text-white transition-colors text-xs">
-                  Материалы
+                <a href="/#how-it-works" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs">
+                  Как проходит встреча
                 </a>
               </li>
-              {/* TODO: Раскомментировать когда добавим пожертвования */}
-              {/* <li>
-                <a href="/donations" className="text-red-100 hover:text-white transition-colors text-xs">
-                  Пожертвования
-                </a>
-              </li> */}
               <li>
-                <a href="/contacts" className="text-red-100 hover:text-white transition-colors text-xs">
+                <a href="/materials/testimonies" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs">
+                  Свидетельства
+                </a>
+              </li>
+              <li>
+                <a href="/materials/guides" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs">
+                  Материалы и молитвы
+                </a>
+              </li>
+              <li>
+                <a href="/contacts" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs">
                   Контакты
                 </a>
               </li>
@@ -64,53 +71,47 @@ export function Footer() {
           </nav>
 
           <div>
-            <h4 className="text-base font-semibold mb-3">
+            <h4 className="text-sm font-semibold text-[#FAF7F2] uppercase tracking-wider mb-3">
               Контакты
             </h4>
-            <ul className="space-y-1.5 text-xs">
-              <li className="flex items-start gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#DC143C] mt-0.5 flex-shrink-0" />
-                <a href="tel:+79944178986" className="text-red-100 hover:text-white transition-colors">
+            <ul className="space-y-2 text-xs">
+              <li className="flex items-start gap-2">
+                <Phone className="w-3.5 h-3.5 text-[#C9A66B] mt-0.5 shrink-0" />
+                <a href="tel:+79944178986" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors">
                   +7 994 417 89 86
                 </a>
               </li>
-              <li className="flex items-start gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#DC143C] mt-0.5 flex-shrink-0" />
-                <a href="mailto:jesusthehealer@yandex.ru" className="text-red-100 hover:text-white transition-colors">
+              <li className="flex items-start gap-2">
+                <Mail className="w-3.5 h-3.5 text-[#C9A66B] mt-0.5 shrink-0" />
+                <a href="mailto:jesusthehealer@yandex.ru" className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors">
                   jesusthehealer@yandex.ru
                 </a>
               </li>
-              <li className="flex items-start gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#DC143C] mt-0.5 flex-shrink-0" />
-                <span className="text-red-100">
-                  Санкт-Петербург
-                </span>
+              <li className="flex items-start gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#C9A66B] mt-0.5 shrink-0" />
+                <span className="text-[#BDB3A7]">Санкт-Петербург и онлайн</span>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-base font-semibold mb-3">
+            <h4 className="text-sm font-semibold text-[#FAF7F2] uppercase tracking-wider mb-3">
               Документы
             </h4>
             <a
               href="/documents"
-              onClick={(e) => {
-                e.preventDefault();
-                window.location.href = '/documents';
-              }}
-              className="text-red-100 hover:text-white transition-colors text-xs flex items-center gap-1.5"
+              className="text-[#BDB3A7] hover:text-[#FAF7F2] transition-colors text-xs flex items-center gap-2"
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-3.5 h-3.5 text-[#C9A66B]" />
               Реквизиты и договор оферты
             </a>
           </div>
         </div>
 
-        <div className="border-t border-red-800 pt-10">
-          <div className="text-center text-red-100">
-            <p className="mb-1.5 text-xs">
-              "И познаете истину, и истина сделает вас свободными" - Иоанна 8:32
+        <div className="border-t border-[#322923] pt-7">
+          <div className="text-center text-[#9D9286]">
+            <p className="font-editorial italic text-base text-[#D5C9B8] mb-1.5">
+              «И познаете истину, и истина сделает вас свободными» — Иоанна 8:32
             </p>
             <p className="text-xs">
               © 2026 Освобождение во Христе. Все права защищены.
