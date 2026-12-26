@@ -342,8 +342,12 @@ jobs:
           echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
 
           SERVICES=()
-          [ "$DEPLOY_BACKEND" = "true" ] && SERVICES+=(backend)
-          [ "$DEPLOY_FRONTEND" = "true" ] && SERVICES+=(frontend)
+          if [ "$DEPLOY_BACKEND" = "true" ]; then
+            SERVICES+=(backend)
+          fi
+          if [ "$DEPLOY_FRONTEND" = "true" ]; then
+            SERVICES+=(frontend)
+          fi
 
           docker compose -f docker-compose.prod.yml pull "${SERVICES[@]}"
           docker compose -f docker-compose.prod.yml up -d --remove-orphans "${SERVICES[@]}"
@@ -353,15 +357,21 @@ jobs:
             docker compose -f docker-compose.prod.yml exec -T backend python manage.py collectstatic --noinput --clear
           fi
 
-          # Health check на самом VPS через хостовой Nginx + TLS (не зависит от маршрутизации GitHub runner -> РФ)
+          # Health check на самом VPS через хостовой Nginx + TLS (без pipe в grep -q, чтобы не ловить SIGPIPE под pipefail)
+          DOMAIN="${DOMAIN#https://}"
+          DOMAIN="${DOMAIN#http://}"
+          DOMAIN="${DOMAIN%/}"
           for i in $(seq 1 12); do
-            if curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/" > /dev/null && \
-               curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/api/health/" | grep -q '"ok"'; then
-              echo "Health check passed on attempt ${i}"
-              break
+            HEALTH_BODY=""
+            if curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/" > /dev/null; then
+              HEALTH_BODY="$(curl -fsS --max-time 5 --resolve "${DOMAIN}:443:127.0.0.1" "https://${DOMAIN}/api/health/" || true)"
+              if [[ "$HEALTH_BODY" == *'"ok"'* ]]; then
+                echo "Health check passed on attempt ${i}: ${HEALTH_BODY}"
+                break
+              fi
             fi
             if [ "$i" -eq 12 ]; then
-              echo "Health check FAILED for https://${DOMAIN}"
+              echo "Health check FAILED for https://${DOMAIN} (last=${HEALTH_BODY:-empty})"
               exit 1
             fi
             echo "Waiting for https://${DOMAIN} (attempt ${i}/12)..."
