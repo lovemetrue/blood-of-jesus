@@ -74,7 +74,7 @@ export function MaterialsTestimonyPage({ onBack }: { onBack: () => void }) {
                   alt={activeTestimony.author}
                   className={
                     activeTestimony.photoUrl === crestIcon
-                      ? "h-12 w-12 shrink-0 rounded-full bg-[#F4ECDC] p-1 object-contain border border-[#E5D5B7]"
+                      ? "h-12 w-12 shrink-0 object-contain mix-blend-multiply"
                       : "h-12 w-12 shrink-0 rounded-full object-cover border border-[#E5DDD0]"
                   }
                 />
@@ -150,7 +150,7 @@ export function MaterialsTestimonyPage({ onBack }: { onBack: () => void }) {
                 alt={testimony.author}
                 className={
                   testimony.photoUrl === crestIcon
-                    ? "h-12 w-12 shrink-0 rounded-full bg-[#F4ECDC] p-1 object-contain border border-[#E5D5B7]"
+                    ? "h-12 w-12 shrink-0 object-contain mix-blend-multiply"
                     : "h-12 w-12 shrink-0 rounded-full object-cover border border-[#E5DDD0]"
                 }
                 loading="lazy"

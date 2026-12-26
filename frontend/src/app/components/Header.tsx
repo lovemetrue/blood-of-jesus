@@ -136,7 +136,7 @@ export function Header() {
               <img
                 src={logo}
                 alt="Кровь Христа — фамильный герб служения"
-                className="h-10 w-10 object-contain"
+                className="h-10 w-10 object-contain mix-blend-multiply"
               />
             </span>
             <span className="font-editorial text-xl font-semibold text-[#1F1B18] group-hover:text-[#7C1D2E] transition-colors">

@@ -210,7 +210,7 @@ export function TestimoniesPreviewSection() {
                   alt={t.author}
                   className={
                     t.photoUrl === crestIcon
-                      ? "h-11 w-11 shrink-0 rounded-full bg-[#F4ECDC] p-1 object-contain border border-[#E5D5B7]"
+                      ? "h-11 w-11 shrink-0 object-contain mix-blend-multiply"
                       : "h-11 w-11 shrink-0 rounded-full object-cover border border-[#E5DDD0]"
                   }
                   loading="lazy"

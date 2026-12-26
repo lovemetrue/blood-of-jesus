@@ -57,8 +57,7 @@ export function Hero() {
           </div>
 
           <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end">
-            <figure className="relative w-full max-w-[350px] sm:max-w-[400px] rounded-2xl bg-[#FFFDF9] p-6 sm:p-8 border border-[#E5DDD0] shadow-[0_24px_60px_-28px_rgba(62,38,24,0.22)]">
-              <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#9E7B47]/25" />
+            <figure className="w-full max-w-[350px] sm:max-w-[420px] select-none">
               <img
                 src={heroCrest}
                 alt="Герб служения «Кровь Христа» с крестом Иисуса"
@@ -66,7 +65,7 @@ export function Hero() {
                 height={725}
                 fetchpriority="high"
                 decoding="async"
-                className="relative w-full h-auto object-contain"
+                className="w-full h-auto object-contain mix-blend-multiply"
               />
             </figure>
           </div>
