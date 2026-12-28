@@ -172,10 +172,8 @@ export function Header() {
     closeMenus();
     if (isOnSubPage) {
       window.history.pushState({}, "", `/#${sectionId}`);
+      // К разделу прокрутит App, когда главная появится в DOM
       window.dispatchEvent(new PopStateEvent("popstate"));
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-      }, 120);
       return;
     }
     document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });

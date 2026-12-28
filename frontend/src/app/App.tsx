@@ -33,7 +33,7 @@ import { isMenuContentRoute } from "@/app/routes";
 import { pageTransition } from "@/app/motionVariants";
 import { ScrollProgressBar } from "@/app/components/EditorialMotion";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 
 const goHome = () => window.history.pushState({}, "", "/");
 
@@ -93,6 +93,13 @@ export default function App() {
   const contentPagePath = route.kind === "content" ? route.path : null;
   // Кнопки «назад/вперёд»: позицию восстанавливает браузер, сбрасывать её нельзя
   const isHistoryNav = useRef(false);
+  // Раздел из /#faq и т.п., к которому надо встать, когда главная появится в DOM
+  const pendingSection = useRef("");
+  const scrollToPendingSection = useCallback((main: HTMLElement | null) => {
+    if (!main || !pendingSection.current) return;
+    document.getElementById(pendingSection.current)?.scrollIntoView({ behavior: "instant" });
+    pendingSection.current = "";
+  }, []);
   const contentColumnRef = useRef<HTMLDivElement>(null);
   const [contentColumnHeight, setContentColumnHeight] = useState(0);
   const [sentinelBottom, setSentinelBottom] = useState(0);
@@ -244,8 +251,7 @@ export default function App() {
       'a[href="/contacts"]',
       'button[data-contacts-link]',
       'a[href="/"]',
-      'a[href="/#about"]',
-      'a[href="/#home"]',
+      'a[href^="/#"]',
       MENU_CONTENT_SELECTOR,
     ].join(', ');
 
@@ -362,7 +368,9 @@ export default function App() {
               mode="wait"
               initial={false}
               onExitComplete={() => {
-                if (!isHistoryNav.current) window.scrollTo({ top: 0, behavior: "instant" });
+                if (isHistoryNav.current) return;
+                window.scrollTo({ top: 0, behavior: "instant" });
+                pendingSection.current = window.location.hash.slice(1);
               }}
             >
               <motion.div
@@ -379,7 +387,7 @@ export default function App() {
                 {route.kind === "contacts" && <ContactsPage onBack={backHome} />}
                 {route.kind === "content" && renderContentPage()}
                 {route.kind === "home" && (
-                  <main>
+                  <main ref={scrollToPendingSection}>
                     <Hero />
                     <HowItWorksSection />
                     <TestimoniesPreviewSection />
