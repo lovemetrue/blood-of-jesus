@@ -13,6 +13,13 @@
       rel="stylesheet"
     />
 
+    <!-- Выбранная тема ставится до первой отрисовки, иначе тёмная мигнёт светлой -->
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
+
     <!-- Критический тёплый пергаментный фон до монтирования React (без мерцания) -->
     <style>
       html {
@@ -27,6 +34,17 @@
         background-image:
           radial-gradient(960px 540px at 50% -10%, rgba(214, 182, 128, 0.22) 0%, rgba(250, 247, 242, 0) 68%),
           linear-gradient(180deg, #FAF7F2 0%, #F7F1E7 55%, #FAF7F2 100%);
+      }
+      html.dark {
+        color-scheme: dark;
+        background-color: #1A1613;
+      }
+      .dark body {
+        color: #F3ECE1;
+        background-color: #1A1613;
+        background-image:
+          radial-gradient(960px 540px at 50% -10%, rgba(214, 182, 128, 0.10) 0%, rgba(26, 22, 19, 0) 68%),
+          linear-gradient(180deg, #1A1613 0%, #1E1915 55%, #1A1613 100%);
       }
     </style>
 

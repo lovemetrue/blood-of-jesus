@@ -26,10 +26,69 @@
   --input: #DDD3C3;
   --input-background: #FFFDF9;
   --switch-background: #D5CBB9;
+  --surface: #F6F0E5;
+  --primary-hover: #641524;
+  --brand: #7C1D2E;
+  --ink: #1C1714;
+  --ink-hover: #322A25;
+  --gold: #9E7B47;
+  --gold-text: #8A6938;
+  --gold-border: #E5D5B7;
+  --border-strong: #CFC3B1;
+  --border-hover: #D2C0A4;
+  --body-strongest: #2C2621;
+  --body-strong: #3E3731;
+  --body: #4A423B;
+  --body-soft: #575049;
+  --subtle: #8A7F75;
+  --faint: #9B9085;
+  --article: #3A332D;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: #9E7B47;
   --radius: 0.75rem;
+}
+
+/* Тёмная тема: тот же пергамент при свечах. Бордовый фон кнопок сохраняется,
+   а бордовый текст (--brand) осветлён, иначе он не читается на тёмном. */
+.dark {
+  --background: #1A1613;
+  --foreground: #F3ECE1;
+  --site-backdrop:
+    radial-gradient(960px 540px at 50% -10%, rgba(214, 182, 128, 0.10) 0%, rgba(26, 22, 19, 0) 68%),
+    linear-gradient(180deg, #1A1613 0%, #1E1915 55%, #1A1613 100%);
+  --card: #241E1A;
+  --card-foreground: #F3ECE1;
+  --popover: #241E1A;
+  --popover-foreground: #F3ECE1;
+  --primary: #8E2438;
+  --primary-hover: #A32C43;
+  --secondary: #211B17;
+  --secondary-foreground: #F3ECE1;
+  --muted: #362D27;
+  --muted-foreground: #B3A89B;
+  --accent: #33291F;
+  --accent-foreground: #E2C48F;
+  --destructive: #F08A97;
+  --border: #3A302A;
+  --input: #4A3E36;
+  --input-background: #1A1613;
+  --surface: #2E2621;
+  --brand: #EE9AA6;
+  --ink: #3A302A;
+  --ink-hover: #4A3E36;
+  --gold: #B8935A;
+  --gold-text: #D3AF75;
+  --gold-border: #54442F;
+  --border-strong: #5C4E44;
+  --border-hover: #6B5A45;
+  --body-strongest: #EBE3D7;
+  --body-strong: #E2D9CC;
+  --body: #D3C9BC;
+  --body-soft: #C4B9AC;
+  --subtle: #A89C8F;
+  --faint: #9B9085;
+  --article: #DDD4C7;
 }
 
 @theme inline {
@@ -54,6 +113,21 @@
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-primary-hover: var(--primary-hover);
+  --color-brand: var(--brand);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-gold-border: var(--gold-border);
+  --color-border-strong: var(--border-strong);
+  --color-body-strongest: var(--body-strongest);
+  --color-body-strong: var(--body-strong);
+  --color-body: var(--body);
+  --color-body-soft: var(--body-soft);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -76,6 +150,10 @@
     color-scheme: light;
     background-color: var(--background);
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -102,7 +180,7 @@
 
 /* Автоматическая адаптация внутренних статей (Учение, Молитвы, Документы) под светлую палитру */
 .editorial-surface {
-  color: #3A332D;
+  color: var(--article);
 }
 .editorial-surface h1,
 .editorial-surface h2,
@@ -110,16 +188,16 @@
 .editorial-surface h4,
 .editorial-surface strong,
 .editorial-surface .text-white {
-  color: #1F1B18 !important;
+  color: var(--foreground) !important;
 }
 .editorial-surface .text-gray-100,
 .editorial-surface .text-gray-200,
 .editorial-surface .text-gray-300 {
-  color: #3E3731 !important;
+  color: var(--body-strong) !important;
 }
 .editorial-surface .text-gray-400,
 .editorial-surface .text-gray-500 {
-  color: #6B6259 !important;
+  color: var(--muted-foreground) !important;
 }
 .editorial-surface .bg-gray-900\/50,
 .editorial-surface .bg-gray-900\/60,
@@ -133,18 +211,21 @@
 .editorial-surface .bg-\[\#0a0f1b\]\/95,
 .editorial-surface .bg-black\/30,
 .editorial-surface .bg-black\/40 {
-  background-color: #F6F0E5 !important;
+  background-color: var(--surface) !important;
 }
 .editorial-surface .border-gray-800,
 .editorial-surface .border-gray-700,
 .editorial-surface .border-gray-600 {
-  border-color: #E5DDD0 !important;
+  border-color: var(--border) !important;
 }
 .editorial-surface a.bg-\[\#DC143C\],
 .editorial-surface button.bg-\[\#DC143C\],
-.editorial-surface a.bg-\[\#7C1D2E\],
-.editorial-surface button.bg-\[\#7C1D2E\] {
+.editorial-surface a.bg-primary,
+.editorial-surface button.bg-primary {
   color: #FFFDF9 !important;
+}
+.dark .editorial-surface .text-\[\#DC143C\] {
+  color: var(--brand);
 }
 
 /* Шёлковый световой блик на главных CTA-кнопках */
@@ -199,11 +280,66 @@
 }
 .spotlight-card:hover {
   transform: translateY(-3px);
-  border-color: #D2C0A4;
+  border-color: var(--border-hover);
   box-shadow: 0 22px 46px -26px rgba(62, 38, 24, 0.24);
 }
 .spotlight-card:hover::before {
   opacity: 1;
+}
+
+/* Анимации главной ведёт сам скролл, без JS. Где это не поддерживается или
+   движение отключено в системе, блоки просто видны сразу. Только внутри main:
+   на /contacts та же форма стоит на первом экране и не должна быть полупрозрачной. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 5rem;
+    scale: 0.94;
+  }
+}
+@keyframes reveal-word {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes hero-leave {
+  to {
+    opacity: 0.1;
+    translate: 0 3.5rem;
+    scale: 0.92;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    main .reveal {
+      /* --d: место в ряду, соседние карточки приходят друг за другом */
+      --lag: calc(var(--d, 0) * 2.5rem);
+      animation: reveal ease-out both;
+      animation-timeline: view();
+      animation-range: entry var(--lag) entry calc(min(42vh, 24rem) + var(--lag));
+    }
+    main .reveal-words {
+      view-timeline: --words block;
+    }
+    main .reveal-words > span {
+      /* --p: доля текста перед словом, от 0 до 1 */
+      --from: calc(min(12vh, 7rem) + var(--p) * min(42vh, 24rem));
+      animation: reveal-word linear both;
+      animation-timeline: --words;
+      animation-range: entry var(--from) entry calc(var(--from) + 5rem);
+    }
+    main .hero-leave {
+      animation: hero-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 5vh 75vh;
+    }
+    /* На телефоне текст стоит под гербом: гасить его во время чтения нельзя */
+    @media (width < 64rem) {
+      main .hero-leave-text {
+        animation: none;
+      }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

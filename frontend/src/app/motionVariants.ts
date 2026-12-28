@@ -12,15 +12,6 @@ export const pageTransition = {
   transition: { duration: 0.38, ease: EDITORIAL_EASE },
 };
 
-export const fadeSlideUp = {
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  inView: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, ease: EDITORIAL_EASE },
-};
-
-export const viewportOnce = { once: true, amount: 0.12 };
-
 export const hoverScale = {
   whileHover: { scale: 1.02, y: -2 },
   whileTap: { scale: 0.98 },
