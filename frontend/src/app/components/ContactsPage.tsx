@@ -14,7 +14,7 @@ export function ContactsPage({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm text-[#6B6259] hover:text-[#7C1D2E] transition-colors duration-200 mb-4"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-brand transition-colors duration-200 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Вернуться на главную</span>

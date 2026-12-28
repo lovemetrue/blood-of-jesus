@@ -31,9 +31,8 @@ import { SEOHead } from "@/app/components/SEOHead";
 import { DEFAULT_KEYWORDS, getSEOForPath } from "@/app/seo";
 import { isMenuContentRoute } from "@/app/routes";
 import { pageTransition } from "@/app/motionVariants";
-import { ScrollProgressBar, SmoothScrollProvider } from "@/app/components/EditorialMotion";
+import { ScrollProgressBar } from "@/app/components/EditorialMotion";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import "lenis/dist/lenis.css";
 import { useEffect, useState, useRef } from "react";
 
 const goHome = () => window.history.pushState({}, "", "/");
@@ -92,6 +91,8 @@ export default function App() {
   const showContacts = route.kind === "contacts";
   const showPaymentSuccess = route.kind === "payment";
   const contentPagePath = route.kind === "content" ? route.path : null;
+  // Кнопки «назад/вперёд»: позицию восстанавливает браузер, сбрасывать её нельзя
+  const isHistoryNav = useRef(false);
   const contentColumnRef = useRef<HTMLDivElement>(null);
   const [contentColumnHeight, setContentColumnHeight] = useState(0);
   const [sentinelBottom, setSentinelBottom] = useState(0);
@@ -216,7 +217,9 @@ export default function App() {
 
   // Обработчик изменений истории браузера (назад/вперед)
   useEffect(() => {
-    const handlePopState = () => {
+    const handlePopState = (e: PopStateEvent) => {
+      // Меню шлёт рукотворный popstate — у него isTrusted === false
+      isHistoryNav.current = e.isTrusted;
       if (isDisabledDonationRoute()) {
         window.location.href = "/";
         return;
@@ -263,6 +266,7 @@ export default function App() {
       else next = HOME;
 
       e.preventDefault();
+      isHistoryNav.current = false;
       setRoute(next);
       window.history.pushState({}, '', href);
 
@@ -292,6 +296,7 @@ export default function App() {
 
   /** Возврат на главную из любого раздела. */
   const backHome = () => {
+    isHistoryNav.current = false;
     setRoute(HOME);
     goHome();
   };
@@ -341,10 +346,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollProvider>
+      <>
         <SEOHead title={seo.title} description={seo.description} keywords={DEFAULT_KEYWORDS} />
         <ScrollProgressBar />
-        <div className="min-h-screen overflow-x-hidden">
+        {/* clip, а не hidden: hidden делает обёртку скролл-контейнером и ломает animation-timeline: view() */}
+        <div className="min-h-screen overflow-x-clip">
           <div ref={wrapperRef} className="relative w-full" style={{ minHeight: wrapperMinHeight }}>
             <div className="site-backdrop absolute inset-0 z-0 w-full" aria-hidden />
             <div ref={contentColumnRef} className="relative z-10">
@@ -352,7 +358,13 @@ export default function App() {
             {/* initial={false} — первую страницу показываем сразу, без проявления
                 из opacity: 0. Анимация остаётся только на переходах между
                 разделами, где она читается как намеренная. */}
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence
+              mode="wait"
+              initial={false}
+              onExitComplete={() => {
+                if (!isHistoryNav.current) window.scrollTo({ top: 0, behavior: "instant" });
+              }}
+            >
               <motion.div
                 key={pageKey}
                 initial={pageTransition.initial}
@@ -383,7 +395,7 @@ export default function App() {
             </div>
           </div>
         </div>
-      </SmoothScrollProvider>
+      </>
     </MotionConfig>
   );
 }

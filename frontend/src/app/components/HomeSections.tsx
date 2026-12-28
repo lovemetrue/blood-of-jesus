@@ -8,14 +8,8 @@ import {
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import {
-  EDITORIAL_EASE,
-  fadeSlideUp,
-  staggerContainer,
-  staggerItem,
-  viewportOnce,
-} from "@/app/motionVariants";
-import { handleSpotlightMove } from "@/app/components/EditorialMotion";
+import { EDITORIAL_EASE } from "@/app/motionVariants";
+import { handleSpotlightMove, revealOrder } from "@/app/components/EditorialMotion";
 import { crestIcon, testimonies } from "../data/testimonies";
 
 const NEEDS = [
@@ -84,86 +78,77 @@ const FEATURED_IDS = ["natalya-polikarpova", "nikolai-ivanov-year", "olga-madmon
 
 export function HowItWorksSection() {
   return (
-    <motion.section
+    <section
       id="how-it-works"
-      className="py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-12 bg-[#F3ECE1]/70 border-y border-[#E5DDD0]"
+      className="py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-12 bg-secondary/70 border-y border-border"
       aria-labelledby="how-heading"
-      initial={fadeSlideUp.initial}
-      whileInView={fadeSlideUp.inView}
-      viewport={viewportOnce}
-      transition={fadeSlideUp.transition}
     >
       <div className="max-w-[68rem] mx-auto space-y-12">
-        <div className="max-w-2xl space-y-4">
+        <div className="reveal max-w-2xl space-y-4">
           <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-[#9E7B47]" />
-            <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#8A6938]">
+            <span className="h-px w-8 bg-gold" />
+            <span className="text-xs font-medium tracking-[0.14em] uppercase text-gold-text">
               Как всё устроено
             </span>
           </div>
-          <h2 id="how-heading" className="text-3xl sm:text-4xl font-semibold text-[#1F1B18] leading-tight">
+          <h2 id="how-heading" className="text-3xl sm:text-4xl font-semibold text-foreground leading-tight">
             С чем к нам приходят и как проходит встреча
           </h2>
-          <p className="text-sm sm:text-base text-[#575049] leading-relaxed">
+          <p className="text-sm sm:text-base text-body-soft leading-relaxed">
             Мы понимаем, как непросто сделать первый шаг, когда внутри тревога или усталость.
             Поэтому у нас всё прозрачно, уважительно и без спешки.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="reveal flex flex-wrap gap-2">
           {NEEDS.map((need) => (
             <span
               key={need}
-              className="rounded-full border border-[#DDD3C3] bg-[#FFFDF9] px-4 py-1.5 text-xs sm:text-sm text-[#3E3731]"
+              className="rounded-full border border-input bg-card px-4 py-1.5 text-xs sm:text-sm text-body-strong"
             >
               {need}
             </span>
           ))}
         </div>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-5"
-          variants={staggerContainer}
-          initial="initial"
-          whileInView="inView"
-          viewport={viewportOnce}
-        >
-          {STEPS.map((step) => (
-            <motion.div
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {STEPS.map((step, i) => (
+            <div
               key={step.num}
-              variants={staggerItem}
+              style={revealOrder(i % 2)}
               onMouseMove={handleSpotlightMove}
-              className="spotlight-card rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_12px_32px_-20px_rgba(62,38,24,0.14)] space-y-3"
+              className="reveal spotlight-card rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-[0_12px_32px_-20px_rgba(62,38,24,0.14)] space-y-3"
             >
               <div className="flex items-baseline gap-3">
-                <span className="font-editorial text-3xl font-semibold text-[#9E7B47] leading-none">
+                <span className="font-editorial text-3xl font-semibold text-gold leading-none">
                   {step.num}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-semibold text-[#1F1B18]">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                   {step.title}
                 </h3>
               </div>
-              <p className="text-sm text-[#575049] leading-relaxed">{step.text}</p>
-            </motion.div>
+              <p className="text-sm text-body-soft leading-relaxed">{step.text}</p>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-          {PRINCIPLES.map((p) => {
+          {PRINCIPLES.map((p, i) => {
             const Icon = p.icon;
             return (
               <div
                 key={p.label}
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-3 text-xs sm:text-sm text-[#3E3731]"
+                style={revealOrder(i)}
+                className="reveal flex items-center gap-2.5 rounded-xl border border-border bg-background px-4 py-3 text-xs sm:text-sm text-body-strong"
               >
-                <Icon className="w-4 h-4 text-[#7C1D2E] shrink-0" />
+                <Icon className="w-4 h-4 text-brand shrink-0" />
                 <span>{p.label}</span>
               </div>
             );
           })}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -178,27 +163,23 @@ export function TestimoniesPreviewSection() {
   };
 
   return (
-    <motion.section
+    <section
       id="testimonies-preview"
       className="py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-12 bg-transparent"
       aria-labelledby="testimonies-preview-heading"
-      initial={fadeSlideUp.initial}
-      whileInView={fadeSlideUp.inView}
-      viewport={viewportOnce}
-      transition={fadeSlideUp.transition}
     >
       <div className="max-w-[68rem] mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#9E7B47]" />
-              <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#8A6938]">
+              <span className="h-px w-8 bg-gold" />
+              <span className="text-xs font-medium tracking-[0.14em] uppercase text-gold-text">
                 Живые истории
               </span>
             </div>
             <h2
               id="testimonies-preview-heading"
-              className="text-3xl sm:text-4xl font-semibold text-[#1F1B18]"
+              className="text-3xl sm:text-4xl font-semibold text-foreground"
             >
               Свидетельства людей
             </h2>
@@ -206,26 +187,20 @@ export function TestimoniesPreviewSection() {
           <button
             type="button"
             onClick={openAllTestimonies}
-            className="group inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
+            className="group inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-medium text-brand hover:text-foreground transition-colors"
           >
             <span>Читать все {testimonies.length} свидетельств</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-          variants={staggerContainer}
-          initial="initial"
-          whileInView="inView"
-          viewport={viewportOnce}
-        >
-          {featured.map((t) => (
-            <motion.article
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featured.map((t, i) => (
+            <article
               key={t.id}
-              variants={staggerItem}
+              style={revealOrder(i)}
               onMouseMove={handleSpotlightMove}
-              className="spotlight-card flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 shadow-[0_14px_36px_-22px_rgba(62,38,24,0.16)]"
+              className="reveal spotlight-card flex flex-col rounded-2xl border border-border bg-card p-6 shadow-[0_14px_36px_-22px_rgba(62,38,24,0.16)]"
             >
               <div className="flex items-center gap-3 mb-4">
                 <img
@@ -233,33 +208,33 @@ export function TestimoniesPreviewSection() {
                   alt={t.author}
                   className={
                     t.photoUrl === crestIcon
-                      ? "h-11 w-11 shrink-0 object-contain mix-blend-multiply"
-                      : "h-11 w-11 shrink-0 rounded-full object-cover border border-[#E5DDD0]"
+                      ? "h-11 w-11 shrink-0 object-contain mix-blend-multiply dark:mix-blend-normal"
+                      : "h-11 w-11 shrink-0 rounded-full object-cover border border-border"
                   }
                   loading="lazy"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#1F1B18] truncate">{t.author}</p>
-                  <p className="text-xs text-[#8A7F75] truncate">Свидетельство</p>
+                  <p className="text-sm font-semibold text-foreground truncate">{t.author}</p>
+                  <p className="text-xs text-subtle truncate">Свидетельство</p>
                 </div>
               </div>
-              <h3 className="text-xl font-semibold text-[#1F1B18] leading-snug mb-2.5">
+              <h3 className="text-xl font-semibold text-foreground leading-snug mb-2.5">
                 {t.title}
               </h3>
-              <p className="text-sm text-[#575049] leading-relaxed flex-1 mb-5">{t.preview}</p>
+              <p className="text-sm text-body-soft leading-relaxed flex-1 mb-5">{t.preview}</p>
               <button
                 type="button"
                 onClick={openAllTestimonies}
-                className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#7C1D2E] hover:text-[#1F1B18] transition-colors"
+                className="group inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-foreground transition-colors"
               >
                 <span>Читать полностью</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
-            </motion.article>
+            </article>
           ))}
-        </motion.div>
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -267,30 +242,26 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <motion.section
+    <section
       id="faq"
       className="py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-12 bg-transparent"
       aria-labelledby="faq-heading"
-      initial={fadeSlideUp.initial}
-      whileInView={fadeSlideUp.inView}
-      viewport={viewportOnce}
-      transition={fadeSlideUp.transition}
     >
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-10 space-y-3">
+        <div className="reveal text-center mb-10 space-y-3">
           <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#9E7B47]" />
-            <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#8A6938]">
+            <span className="h-px w-8 bg-gold" />
+            <span className="text-xs font-medium tracking-[0.14em] uppercase text-gold-text">
               Ответы на вопросы
             </span>
-            <span className="h-px w-8 bg-[#9E7B47]" />
+            <span className="h-px w-8 bg-gold" />
           </div>
-          <h2 id="faq-heading" className="text-3xl sm:text-4xl font-semibold text-[#1F1B18]">
+          <h2 id="faq-heading" className="text-3xl sm:text-4xl font-semibold text-foreground">
             Частые вопросы
           </h2>
         </div>
 
-        <div className="divide-y divide-[#E5DDD0] rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] overflow-hidden shadow-[0_14px_36px_-22px_rgba(62,38,24,0.14)]">
+        <div className="reveal divide-y divide-border rounded-2xl border border-border bg-card overflow-hidden shadow-[0_14px_36px_-22px_rgba(62,38,24,0.14)]">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
@@ -299,11 +270,11 @@ export function FaqSection() {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-sm sm:text-base font-medium text-[#1F1B18] hover:bg-[#FAF7F2] transition-colors"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-sm sm:text-base font-medium text-foreground hover:bg-background transition-colors"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 shrink-0 text-[#9E7B47] transition-transform duration-200 ${
+                    className={`w-4 h-4 shrink-0 text-gold transition-transform duration-200 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -318,7 +289,7 @@ export function FaqSection() {
                       transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
                       className="overflow-hidden"
                     >
-                      <div className="px-6 pb-5 text-sm text-[#575049] leading-relaxed">
+                      <div className="px-6 pb-5 text-sm text-body-soft leading-relaxed">
                         {item.a}
                       </div>
                     </motion.div>
@@ -329,6 +300,6 @@ export function FaqSection() {
           })}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

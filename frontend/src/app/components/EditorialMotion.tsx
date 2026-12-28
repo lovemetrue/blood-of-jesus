@@ -1,65 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ReactLenis } from "lenis/react";
-import type { LenisRef } from "lenis/react";
+import React from "react";
 import {
-  cancelFrame,
-  frame,
   motion,
   useMotionValue,
   useScroll,
   useSpring,
 } from "motion/react";
-
-/**
- * Бархатный инерционный скролл Lenis, синхронизированный с frame loop Motion.
- * Автоматически отключается при prefers-reduced-motion и не мешает внутреннему
- * скроллу модальных окон ([role="dialog"]) и длинных выпадающих списков.
- */
-export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<LenisRef>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    function update(data: { timestamp: number }) {
-      lenisRef.current?.lenis?.raf(data.timestamp);
-    }
-    frame.update(update, true);
-    return () => cancelFrame(update);
-  }, [reducedMotion]);
-
-  if (reducedMotion) {
-    return <>{children}</>;
-  }
-
-  return (
-    <ReactLenis
-      root
-      ref={lenisRef}
-      options={{
-        autoRaf: false,
-        lerp: 0.1,
-        smoothWheel: true,
-        anchors: true,
-        prevent: (node) =>
-          Boolean(
-            node.closest('[role="dialog"]') ||
-              node.closest("[data-lenis-prevent]")
-          ),
-      }}
-    >
-      {children}
-    </ReactLenis>
-  );
-}
 
 /**
  * Тонкая пружинная нить прогресса чтения в цветах античного золота и бургунди.
@@ -76,8 +21,25 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="pointer-events-none fixed top-16 left-0 right-0 z-[55] h-[2px] origin-left bg-gradient-to-r from-[#9E7B47] via-[#7C1D2E] to-[#9E7B47]"
+      className="pointer-events-none fixed top-16 left-0 right-0 z-[55] h-[2px] origin-left bg-gradient-to-r from-gold via-brand to-gold"
     />
+  );
+}
+
+/** Очередь карточки в ряду для класса .reveal (см. theme.css). */
+export const revealOrder = (index: number) => ({ "--d": index }) as React.CSSProperties;
+
+/** Абзац, который проявляется слово за словом вслед за скроллом (.reveal-words в theme.css). */
+export function RevealWords({ text, className = "" }: { text: string; className?: string }) {
+  const words = text.split(" ");
+  return (
+    <p className={`reveal-words ${className}`}>
+      {words.map((word, i) => (
+        <span key={i} style={{ "--p": i / words.length } as React.CSSProperties}>
+          {word}{" "}
+        </span>
+      ))}
+    </p>
   );
 }
 
