@@ -31,6 +31,7 @@ import { SEOHead } from "@/app/components/SEOHead";
 import { DEFAULT_KEYWORDS, getSEOForPath } from "@/app/seo";
 import { isMenuContentRoute } from "@/app/routes";
 import { pageTransition } from "@/app/motionVariants";
+import { savedScrollPosition, trackScrollPositions } from "@/app/scrollPositions";
 import { ScrollProgressBar } from "@/app/components/EditorialMotion";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -62,6 +63,8 @@ function resolveRoute(): Route {
   return HOME;
 }
 
+const getPageKey = (route: Route) => (route.kind === "content" ? route.path : route.kind);
+
 /** Пожертвования временно отключены: /donations уводим на главную. */
 function isDisabledDonationRoute() {
   const pathname = window.location.pathname.replace(/\/$/, "") || "/";
@@ -91,15 +94,25 @@ export default function App() {
   const showContacts = route.kind === "contacts";
   const showPaymentSuccess = route.kind === "payment";
   const contentPagePath = route.kind === "content" ? route.path : null;
-  // Кнопки «назад/вперёд»: позицию восстанавливает браузер, сбрасывать её нельзя
-  const isHistoryNav = useRef(false);
-  // Раздел из /#faq и т.п., к которому надо встать, когда главная появится в DOM
+  // Куда встать, когда новая страница появится в DOM: прежняя позиция («назад/вперёд»,
+  // перезагрузка) или раздел из /#faq. Если ни того, ни другого — остаёмся наверху.
+  const pendingY = useRef(savedScrollPosition(window.history.state));
   const pendingSection = useRef("");
-  const scrollToPendingSection = useCallback((main: HTMLElement | null) => {
-    if (!main || !pendingSection.current) return;
-    document.getElementById(pendingSection.current)?.scrollIntoView({ behavior: "instant" });
+  // Страница, которая сейчас в DOM. Во время перехода отстаёт от route.
+  const shownPage = useRef<HTMLElement | null>(null);
+  const scrollOnArrival = useCallback((page: HTMLElement | null) => {
+    shownPage.current = page;
+    if (!page) return;
+    if (pendingY.current !== undefined) {
+      window.scrollTo({ top: pendingY.current, behavior: "instant" });
+    } else if (pendingSection.current) {
+      document.getElementById(pendingSection.current)?.scrollIntoView({ behavior: "instant" });
+    }
+    pendingY.current = undefined;
     pendingSection.current = "";
   }, []);
+  useEffect(trackScrollPositions, []);
+  const pageKey = getPageKey(route);
   const contentColumnRef = useRef<HTMLDivElement>(null);
   const [contentColumnHeight, setContentColumnHeight] = useState(0);
   const [sentinelBottom, setSentinelBottom] = useState(0);
@@ -226,12 +239,17 @@ export default function App() {
   useEffect(() => {
     const handlePopState = (e: PopStateEvent) => {
       // Меню шлёт рукотворный popstate — у него isTrusted === false
-      isHistoryNav.current = e.isTrusted;
+      pendingY.current = e.isTrusted ? savedScrollPosition(e.state) : undefined;
       if (isDisabledDonationRoute()) {
         window.location.href = "/";
         return;
       }
-      setRoute(resolveRoute());
+      const next = resolveRoute();
+      // Нужная страница уже на экране (/ и /#faq, быстрые «назад»): заново она не появится
+      if (shownPage.current?.dataset.page === getPageKey(next) && pendingY.current !== undefined) {
+        window.scrollTo({ top: pendingY.current, behavior: "instant" });
+      }
+      setRoute(next);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -272,7 +290,7 @@ export default function App() {
       else next = HOME;
 
       e.preventDefault();
-      isHistoryNav.current = false;
+      pendingY.current = undefined;
       setRoute(next);
       window.history.pushState({}, '', href);
 
@@ -285,8 +303,6 @@ export default function App() {
     document.addEventListener('click', handleClick);
     return () => document.removeEventListener('click', handleClick);
   }, []);
-
-  const pageKey = route.kind === "content" ? route.path : route.kind;
 
   const seo = getSEOForPath(
     route.kind === "payment"
@@ -302,7 +318,7 @@ export default function App() {
 
   /** Возврат на главную из любого раздела. */
   const backHome = () => {
-    isHistoryNav.current = false;
+    pendingY.current = undefined;
     setRoute(HOME);
     goHome();
   };
@@ -368,13 +384,14 @@ export default function App() {
               mode="wait"
               initial={false}
               onExitComplete={() => {
-                if (isHistoryNav.current) return;
                 window.scrollTo({ top: 0, behavior: "instant" });
                 pendingSection.current = window.location.hash.slice(1);
               }}
             >
               <motion.div
                 key={pageKey}
+                ref={scrollOnArrival}
+                data-page={pageKey}
                 initial={pageTransition.initial}
                 animate={pageTransition.animate}
                 exit={pageTransition.exit}
@@ -387,7 +404,7 @@ export default function App() {
                 {route.kind === "contacts" && <ContactsPage onBack={backHome} />}
                 {route.kind === "content" && renderContentPage()}
                 {route.kind === "home" && (
-                  <main ref={scrollToPendingSection}>
+                  <main>
                     <Hero />
                     <HowItWorksSection />
                     <TestimoniesPreviewSection />
